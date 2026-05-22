@@ -1,0 +1,100 @@
+# Configuration du projet PneumoCheck
+# Deep Learning — Détection de Pneumonie
+
+project:
+  name: "PneumoCheck"
+  version: "1.0.0"
+  description: "Diagnostic de pneumonie par Deep Learning"
+  team: ["Membre 1", "Membre 2"]
+  supervisor: "M. Abdallah Khemais"
+  year: "2025/2026"
+
+# Chemins des données
+data:
+  root: "data/chest_xray/"
+  train: "data/chest_xray/train/"
+  val: "data/chest_xray/val/"
+  test: "data/chest_xray/test/"
+  classes: ["NORMAL", "BACTERIA", "VIRUS"]
+
+# Paramètres d'image
+image:
+  size: [224, 224]
+  channels: 3
+  preprocessing: "resnet50"  # ou "vgg16", "none"
+
+# Paramètres d'entraînement
+training:
+  batch_size: 32
+  epochs:
+    cnn_baseline: 50
+    resnet50_phase1: 20
+    resnet50_phase2: 15
+    resnet50_phase3: 10
+  learning_rate:
+    cnn_baseline: 0.0001
+    resnet50_phase1: 0.0001
+    resnet50_phase2: 0.00001
+    resnet50_phase3: 0.000005
+  optimizer: "adam"
+  loss_function: "categorical_crossentropy"
+  metrics: ["accuracy", "Precision", "Recall"]
+
+# Régularisation
+regularization:
+  dropout_rate: 0.5
+  l2_lambda: 0.0001
+  use_batch_norm: true
+  early_stopping:
+    patience: 10
+    restore_best_weights: true
+  reduce_lr:
+    patience: 5
+    factor: 0.5
+    min_lr: 0.0000001
+
+# Augmentation de données
+augmentation:
+  enabled: true
+  rotation_range: 15
+  width_shift_range: 0.1
+  height_shift_range: 0.1
+  shear_range: 0.1
+  zoom_range: 0.1
+  horizontal_flip: true
+  brightness_range: [0.8, 1.2]
+  fill_mode: "nearest"
+
+# Modèles
+models:
+  cnn_baseline:
+    conv_blocks: 4
+    filters: [32, 64, 128, 256]
+    dense_units: 512
+    activation: "relu"
+  resnet50:
+    backbone: "imagenet"
+    fine_tune_at: "conv5_block1"
+    dense_layers: [512, 256]
+    dropout_rates: [0.5, 0.3]
+
+# Évaluation
+evaluation:
+  metrics: ["accuracy", "precision", "recall", "f1_score", "auc"]
+  confusion_matrix: true
+  roc_curves: true
+  gradcam: true
+
+# Application Streamlit
+app:
+  title: "PneumoCheck — Diagnostic IA"
+  port: 8501
+  max_file_size_mb: 10
+  confidence_threshold: 0.85
+  enable_gradcam: true
+
+# Logging
+logging:
+  level: "INFO"
+  tensorboard: true
+  log_dir: "logs/"
